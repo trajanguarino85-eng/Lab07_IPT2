@@ -2,6 +2,7 @@
 
 using Api.Common.Extensions;
 using Application.Abstractions.Messaging;
+using Application.Features.Auth.Login;
 using Application.Features.Auth.Register;
 using Domain.Common;
 
@@ -16,7 +17,14 @@ public static class AuthEndpoints
             .WithSummary("Create a new user account")
             .Produces<RegisterResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/login", Login)
+            .WithName("Login")
+            .WithSummary("Authenticate and receive a JWT access token")
+            .Produces<LoginResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
     }
+
     private static async Task<IResult> Register(
         RegisterCommand command,
         ICommandHandler<RegisterCommand, Result<RegisterResponse>> handler,
@@ -25,6 +33,17 @@ public static class AuthEndpoints
         var result = await handler.HandleAsync(command, cancellationToken);
         return result.IsSuccess
             ? TypedResults.Created($"/api/auth/users/{result.Value!.UserId}", result.Value)
+            : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> Login(
+        LoginCommand command,
+        ICommandHandler<LoginCommand, Result<LoginResponse>> handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(command, cancellationToken);
+        return result.IsSuccess
+            ? TypedResults.Ok(result.Value)
             : result.ToProblemDetails();
     }
 }
