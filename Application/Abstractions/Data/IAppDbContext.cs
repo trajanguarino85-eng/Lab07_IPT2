@@ -11,5 +11,6 @@ public interface IAppDbContext
     DbSet<AdmissionCourse> AdmissionCourses { get; }
 
     DbSet<ApplicationUser> Users { get; }
+    DbSet<RevokedToken> RevokedTokens { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
